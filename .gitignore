@@ -25,6 +25,7 @@ project_1.srcs/utils_1/
 *.log
 *.backup.*
 dfx_runtime.txt
+scripts/logs/
 
 # ---- 硬件调试 / 仿真数据 ----
 *.ltx

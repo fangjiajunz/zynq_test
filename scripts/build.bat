@@ -31,8 +31,16 @@ echo  Vivado: %VIVADO_BIN%
 echo  TCL   : %TCL_SCRIPT%
 echo ============================================
 
-call "%VIVADO_BIN%\vivado.bat" -mode batch -source "%TCL_SCRIPT%"
+rem ---- run Vivado in scripts\logs dir so logs stay in one subfolder ----
+set LOG_DIR=%SCRIPTS_DIR%logs
+if not exist "%LOG_DIR%" mkdir "%LOG_DIR%"
+
+pushd "%LOG_DIR%"
+
+call "%VIVADO_BIN%\vivado.bat" -mode batch -notrace -source "%TCL_SCRIPT%"
 set RET=%ERRORLEVEL%
+
+popd
 
 if %RET% NEQ 0 (
     echo.
