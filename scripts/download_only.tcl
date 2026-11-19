@@ -1,17 +1,8 @@
-# ============================================================
+# ==============================================================================
 # 只下载 bitstream 到 FPGA (不重新编译)
-#
-# 用法:
-#   先运行 build.bat 生成 bitstream,
-#   再运行 download.bat 快速重新下载到 FPGA。
-#
-# 说明:
-#   - 不打开工程, 直接使用已生成的 .bit 文件, 启动更快
-#   - 适合调试时 bitstream 未改动、只需重新烧录的场景
-#   - 颜色: 蓝色=下载中  绿色=成功  红色=错误  黄色=提示
-# ============================================================
+# 优先从 output/top.bit 读取，若不存在则回退到 prj/pwm.runs/impl_1/top.bit
+# ==============================================================================
 
-# ---------- 颜色定义 ----------
 set color_enabled 1
 if {$color_enabled} {
     set C_RESET   "\033\[0m"
@@ -23,23 +14,31 @@ if {$color_enabled} {
     set C_RESET "" ; set C_RED "" ; set C_GREEN "" ; set C_YELLOW "" ; set C_BLUE ""
 }
 
-# ---------- 可配置参数 ----------
-set top_name    "led_blink"                ;# 顶层模块名(bit 文件名)
+set top_name    "top"
 
-# ---------- 自动推导路径 ----------
-set script_dir  [file dirname [info script]]
-set project_dir [file dirname $script_dir]
-set bit_file    [file join $project_dir "project_1.runs" "impl_1" "$top_name.bit"]
+set script_dir  [file normalize [file dirname [info script]]]
+set root_dir    [file normalize [file join $script_dir ".."]]
+set out_bit     [file join $root_dir "output" "$top_name.bit"]
+set impl_bit    [file join $root_dir "prj" "pwm.runs" "impl_1" "$top_name.bit"]
 
-# ---------- 检查 bitstream ----------
-if {![file exists $bit_file]} {
-    puts "${C_RED}ERROR: bitstream not found: $bit_file${C_RESET}"
+if {[file exists $out_bit] && [file exists $impl_bit]} {
+    if {[file mtime $impl_bit] > [file mtime $out_bit]} {
+        set bit_file $impl_bit
+        puts "${C_YELLOW}==> Note: prj/pwm.runs/impl_1/top.bit is newer than output/top.bit, using the newer one.${C_RESET}"
+    } else {
+        set bit_file $out_bit
+    }
+} elseif {[file exists $out_bit]} {
+    set bit_file $out_bit
+} elseif {[file exists $impl_bit]} {
+    set bit_file $impl_bit
+} else {
+    puts "${C_RED}ERROR: bitstream not found in output/ or prj/pwm.runs/impl_1/.${C_RESET}"
     puts "${C_YELLOW}HINT: please run build.bat first to generate the bitstream.${C_RESET}"
     exit 1
 }
 puts "${C_BLUE}==> Using bitstream: $bit_file${C_RESET}"
 
-# ---------- 下载到 FPGA ----------
 puts "${C_BLUE}==> Connecting hardware & programming device ...${C_RESET}"
 if {[catch {
     open_hw_manager

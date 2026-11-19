@@ -2,12 +2,9 @@
 # Vivado 工程 Git 忽略规则
 #
 # 跟踪原则:
-#   - 只跟踪: 源码(RTL/约束)、工程文件(.xpr)、构建脚本
-#   - 忽略:   缓存、运行产物、日志等所有可重新生成的内容
-#
-# 注意: 已提交过的生成物不受本文件影响, 需用
-#   git rm -r --cached <路径>
-# 从索引移除后再提交。
+#   - 跟踪: rtl/、constrs/、sim/、scripts/、.gitignore
+#           以及 prj/ 下的必要工程配置 (如 prj/pwm.xpr、IP *.xci/*.bd)
+#   - 忽略: 缓存、综合/实现运行产物、仿真临时文件、日志及构建输出
 # ============================================================
 
 # ---- Vivado 缓存与运行产物 (均可重新生成) ----
@@ -18,11 +15,16 @@
 *.sim/
 *.ip_user_files/
 *.gen/
-project_1.srcs/utils_1/
+*.srcs/utils_1/
+*.dcp
 
-# ---- Vivado 日志与历史 ----
+# ---- 构建输出产物 ----
+output/
+
+# ---- Vivado 日志与临时文件 ----
 *.jou
 *.log
+*.str
 *.backup.*
 dfx_runtime.txt
 scripts/logs/
