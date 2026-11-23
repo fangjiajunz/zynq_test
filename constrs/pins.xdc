@@ -15,6 +15,10 @@ set_property IOSTANDARD LVCMOS33 [get_ports clk]
 set_property PACKAGE_PIN M19 [get_ports rst_n]
 set_property IOSTANDARD LVCMOS33 [get_ports rst_n]
 
+# [PL - Bank 35] 用户按键输入 (对应板载 K3 按键 FPGA_PL_KEY1，按下为低电平 0，松开为高电平 1)
+set_property PACKAGE_PIN M20 [get_ports button]
+set_property IOSTANDARD LVCMOS33 [get_ports button]
+
 # [PL - Bank 34] 4 颗板载用户 LED (D2~D5，高电平点亮)
 set_property PACKAGE_PIN T12 [get_ports {led[0]}]
 set_property IOSTANDARD LVCMOS33 [get_ports {led[0]}]
