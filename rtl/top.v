@@ -13,7 +13,9 @@ module top (
     input  wire       rst_n,   // 异步复位按键 K2 (M19, 低电平有效)
     input  wire       button,  // 用户按键 K3 (M20, 低电平有效)
     output wire [3:0] led,     // 4 颗板载 LED (T12, U12, V12, W13)
-    output wire       txd      // EXT IO 串口发送 (U15)
+    output wire       txd,     // EXT IO 串口发送 (U15)
+    inout  wire       scl,     // 板载 EEPROM AT24C02 I2C 时钟 (G18)
+    inout  wire       sda      // 板载 EEPROM AT24C02 I2C 数据 (G17)
 );
 
     wire sys_rst_n;
@@ -35,7 +37,9 @@ module top (
         .rst_n (sys_rst_n),
         .button(button),
         .led   (led),
-        .txd   (txd)
+        .txd   (txd),
+        .scl   (scl),
+        .sda   (sda)
     );
 
 endmodule

@@ -38,3 +38,12 @@ set_property PACKAGE_PIN P15 [get_ports rxd]
 set_property IOSTANDARD LVCMOS33 [get_ports rxd]
 set_property PACKAGE_PIN U15 [get_ports txd]
 set_property IOSTANDARD LVCMOS33 [get_ports txd]
+
+# [PL - Bank 35] 板载 EEPROM AT24C02 (U16, I2C 开漏双向，启用片内上拉确保 SCL/SDA 释放时为高电平)
+set_property PACKAGE_PIN G18 [get_ports scl]
+set_property IOSTANDARD LVCMOS33 [get_ports scl]
+set_property PULLUP true [get_ports scl]
+
+set_property PACKAGE_PIN G17 [get_ports sda]
+set_property IOSTANDARD LVCMOS33 [get_ports sda]
+set_property PULLUP true [get_ports sda]
