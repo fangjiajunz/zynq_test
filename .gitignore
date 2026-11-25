@@ -1,13 +1,9 @@
 # ============================================================
-# Vivado 工程 Git 忽略规则
-#
-# 跟踪原则:
-#   - 跟踪: rtl/、constrs/、sim/、scripts/、.gitignore
-#           以及 prj/ 下的必要工程配置 (如 prj/pwm.xpr、IP *.xci/*.bd)
-#   - 忽略: 缓存、综合/实现运行产物、仿真临时文件、日志及构建输出
+# Vivado 2025.2 + Vitis 2025.2 Git 忽略规则
+# 目标：保留工程配置和源码，支持在其他电脑重新构建
 # ============================================================
 
-# ---- Vivado 缓存与运行产物 (均可重新生成) ----
+# ---- Vivado 缓存与运行产物 ----
 .Xil/
 *.cache/
 *.hw/
@@ -15,22 +11,101 @@
 *.sim/
 *.ip_user_files/
 *.gen/
-*.srcs/utils_1/
-*.dcp
+# 不全局忽略 *.dcp 或 *.srcs/utils_1/，避免误伤手动导入的网表。
 
-# ---- 构建输出产物 ----
-output/
+# ---- 构建输出 ----
+/output/
+# 需要版本管理的 XSA、初始化数据等应存放在非输出目录。
 
-# ---- Vivado 日志与临时文件 ----
+# ---- 日志与临时文件 ----
 *.jou
 *.log
 *.str
 *.backup.*
+*.tmp
 dfx_runtime.txt
-scripts/logs/
+/scripts/logs/
 
-# ---- 硬件调试 / 仿真数据 ----
+# ---- 硬件调试 / 仿真波形与配置 ----
 *.ltx
+# Vivado XSim 波形数据及显示配置
 *.wdb
 *.wcfg
+# 常见第三方仿真波形格式
 *.vcd
+*.vcd.gz
+*.fst
+*.fst.gz
+*.fsdb
+*.vpd
+*.wlf
+*.ghw
+*.ghw.gz
+# 保留 sim/ 中的 testbench、仿真脚本及必要输入数据；不忽略整个 sim/。
+
+# ---- Block Design ----
+# 忽略 BD 生成物，保留 BD、IP 配置、Wrapper 和必要的输入文件。
+/bd/**
+!/bd/**/
+!/bd/**/*.bd
+!/bd/**/*.xci
+!/bd/**/*.xcix
+!/bd/**/*_wrapper.v
+!/bd/**/*_wrapper.vhd
+!/bd/**/*_wrapper.sv
+!/bd/**/*.coe
+!/bd/**/*.mem
+!/bd/**/*.mif
+!/bd/**/*.tcl
+!/bd/**/component.xml
+# 自定义 IP、RTL、XDC 等源码应放在独立的 ip/、rtl/、constrs/ 中。
+# 如果 BD 引用了这些目录之外的源文件，需要另外添加白名单。
+
+# ---- Vitis Workspace ----
+/sw/_ide/*
+!/sw/_ide/version.ini
+/sw/.rigel_lopper/
+
+# ---- Vitis Component IDE 配置 ----
+/sw/*/_ide/*
+# 保留可共享的调试配置，提交前检查绝对路径。
+!/sw/*/_ide/launch.json
+
+# ---- Vitis 构建与缓存 ----
+/sw/**/build/
+/sw/**/export/
+/sw/**/logs/
+/sw/**/.cache/
+/sw/**/.compile_commands/
+/sw/**/compile_commands.json
+/sw/**/CMakeCache.txt
+/sw/**/CMakeFiles/
+/sw/**/cmake_install.cmake
+/sw/**/build.ninja
+/sw/**/.ninja_deps
+/sw/**/.ninja_log
+
+# ---- Vitis 编译产物 ----
+/sw/**/*.obj
+/sw/**/*.elf
+/sw/**/*.o
+/sw/**/*.d
+/sw/**/*.size
+/sw/zynq_platform/**/*.a
+# 不全局忽略 *.a、*.bin、*.pdi、*.dcp，避免误伤外部依赖。
+
+# ---- Vitis 平台及源码 ----
+# 不整体忽略以下目录，先确保新电脑能够恢复工程：
+# sw/zynq_platform/ps7_cortexa9_0/
+# sw/zynq_platform/hw/sdt/
+# sw/zynq_platform/resources/
+# SDT 和 resources 中的生成物，待克隆重建测试通过后再精简。
+# 保留 *.xsa、vitis-comp.json、app.yaml、lscript.ld、
+# CMakeLists.txt、UserConfig.cmake、用户源码和可移植的 .clangd。
+
+# ---- 系统及 Python 缓存 ----
+.DS_Store
+Thumbs.db
+Desktop.ini
+__pycache__/
+*.pyc

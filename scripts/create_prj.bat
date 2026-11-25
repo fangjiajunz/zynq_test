@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================
-rem Create/Recreate Vivado project (prj\pwm.xpr)
+rem Create/Recreate Vivado project (prj\zynq_test.xpr)
 rem - Pure ASCII to avoid cmd codepage issues
 rem ============================================================
 setlocal
@@ -27,5 +27,5 @@ if %RET% NEQ 0 (
     exit /b %RET%
 )
 
-echo [OK] Project created at prj\pwm.xpr
+echo [OK] Project created at prj\zynq_test.xpr
 endlocal

@@ -26,13 +26,15 @@ proc find_files {base_dir patterns} {
 set script_dir  [file normalize [file dirname [info script]]]
 set root_dir    [file normalize [file join $script_dir ".."]]
 
-set prj_name    "pwm"
+set prj_name    "zynq_test"
 set part_name   "xc7z010clg400-1"
 set top_module  "top"
 set sim_top     "tb_breath_led"
 
 set prj_dir     [file join $root_dir "prj"]
 set rtl_dir     [file join $root_dir "rtl"]
+set bd_dir      [file join $root_dir "bd"]
+set ip_dir      [file join $root_dir "ip"]
 set constrs_dir [file join $root_dir "constrs"]
 set sim_dir     [file join $root_dir "sim"]
 
@@ -54,6 +56,19 @@ if {[llength $rtl_files] == 0} {
     exit 1
 }
 add_files -fileset sources_1 -norecurse $rtl_files
+
+# 若存在外置 bd/ 目录下的 Block Design (.bd)，一并挂载
+set bd_files [find_files $bd_dir [list "*.bd"]]
+if {[llength $bd_files] > 0} {
+    add_files -fileset sources_1 -norecurse $bd_files
+}
+
+# 若存在外置 ip/ 目录下的独立 IP 核 (.xci)，一并挂载
+set ip_files [find_files $ip_dir [list "*.xci"]]
+if {[llength $ip_files] > 0} {
+    add_files -fileset sources_1 -norecurse $ip_files
+}
+
 set_property top $top_module [get_filesets sources_1]
 
 # 若存在 rtl/include 目录，自动加入头文件搜索路径

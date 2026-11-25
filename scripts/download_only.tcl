@@ -19,12 +19,12 @@ set top_name    "top"
 set script_dir  [file normalize [file dirname [info script]]]
 set root_dir    [file normalize [file join $script_dir ".."]]
 set out_bit     [file join $root_dir "output" "$top_name.bit"]
-set impl_bit    [file join $root_dir "prj" "pwm.runs" "impl_1" "$top_name.bit"]
+set impl_bit    [file join $root_dir "prj" "zynq_test.runs" "impl_1" "$top_name.bit"]
 
 if {[file exists $out_bit] && [file exists $impl_bit]} {
     if {[file mtime $impl_bit] > [file mtime $out_bit]} {
         set bit_file $impl_bit
-        puts "${C_YELLOW}==> Note: prj/pwm.runs/impl_1/top.bit is newer than output/top.bit, using the newer one.${C_RESET}"
+        puts "${C_YELLOW}==> Note: prj/zynq_test.runs/impl_1/top.bit is newer than output/top.bit, using the newer one.${C_RESET}"
     } else {
         set bit_file $out_bit
     }
@@ -33,7 +33,7 @@ if {[file exists $out_bit] && [file exists $impl_bit]} {
 } elseif {[file exists $impl_bit]} {
     set bit_file $impl_bit
 } else {
-    puts "${C_RED}ERROR: bitstream not found in output/ or prj/pwm.runs/impl_1/.${C_RESET}"
+    puts "${C_RED}ERROR: bitstream not found in output/ or prj/zynq_test.runs/impl_1/.${C_RESET}"
     puts "${C_YELLOW}HINT: please run build.bat first to generate the bitstream.${C_RESET}"
     exit 1
 }

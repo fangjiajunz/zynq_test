@@ -24,7 +24,7 @@ if {$color_enabled} {
 }
 
 set jobs         8
-set prj_name     "pwm"
+set prj_name     "zynq_test"
 set top_name     "top"
 
 set script_dir   [file normalize [file dirname [info script]]]

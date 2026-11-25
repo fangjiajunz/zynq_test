@@ -5,7 +5,7 @@
 
 set script_dir   [file normalize [file dirname [info script]]]
 set root_dir     [file normalize [file join $script_dir ".."]]
-set project_file [file join $root_dir "prj" "pwm.xpr"]
+set project_file [file join $root_dir "prj" "zynq_test.xpr"]
 
 if {![file exists $project_file]} {
     source [file join $script_dir "create_prj.tcl"]
