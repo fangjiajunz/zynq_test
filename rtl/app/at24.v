@@ -9,9 +9,9 @@ module at24 (
 );
     // ================= 参数配置 =================
     localparam [6:0] ADDR = 7'h50;  // AT24C02 7位从机地址 (A2=A1=A0=0)
-    localparam [7:0] TEST_ADDR = 8'h10;  // 测试写入的 EEPROM 字地址
+    localparam [7:0] TEST_ADDR = 8'h11;  // 测试写入的 EEPROM 字地址
     localparam [7:0] TEST_DATA = 8'hA5;  // 测试写入的数据
-    localparam integer DELAY_MAX = 250_000 - 1;  // 50MHz 下延时 5ms
+    localparam integer DELAY_MAX = 50_000_000 - 1;  // 50MHz 下延时 1s
 
     // ================= I2C 主机信号 =================
     reg        start;
@@ -63,8 +63,9 @@ module at24 (
     S_DONE = 3'd6;  // 比对回读数据，控制 LED
 
     reg [2:0] state, next_state;
-    reg  [17:0] delay_cnt;
-    wire        delay_done = (delay_cnt == DELAY_MAX);
+    localparam integer DELAY_W = $clog2(DELAY_MAX + 1);
+    reg  [DELAY_W-1:0] delay_cnt;
+    wire               delay_done = (delay_cnt == DELAY_MAX);
 
     // 第一段：状态寄存器
     always @(posedge clk or negedge rst_n) begin
@@ -117,9 +118,9 @@ module at24 (
             start       <= 1'b0;
             rw          <= 1'b0;
             reg_addr_en <= 1'b0;
-            reg_addr    <= 8'h00;
-            wr_data     <= 8'h00;
-            delay_cnt   <= 18'd0;
+            reg_addr    <= TEST_ADDR;
+            wr_data     <= TEST_DATA;
+            delay_cnt   <= {DELAY_W{1'b0}};
             flag_led    <= 1'b0;
         end else begin
             // 默认拉低 start，确保每次请求只持续 1 个时钟周期
@@ -130,40 +131,51 @@ module at24 (
                     flag_led    <= 1'b0;  // 开始新一轮测试，先熄灭指示灯
                     rw          <= 1'b0;  // 写模式
                     reg_addr_en <= 1'b1;  // 发送字地址
-                    reg_addr    <= TEST_ADDR;
-                    wr_data     <= TEST_DATA;
+                    reg_addr    <= reg_addr + 8'h01;
+                    wr_data     <= wr_data + 8'h01;
                     start       <= 1'b1;
-                    delay_cnt   <= 18'd0;
+                    delay_cnt   <= {DELAY_W{1'b0}};
                 end
 
                 S_WR_DELAY: begin
-                    if (delay_done) delay_cnt <= 18'd0;
-                    else delay_cnt <= delay_cnt + 18'd1;
+                    if (delay_done) delay_cnt <= {DELAY_W{1'b0}};
+                    else delay_cnt <= delay_cnt + {{(DELAY_W - 1) {1'b0}}, 1'b1};
                 end
 
                 S_RD_REQ: begin
                     rw          <= 1'b1;  // 读模式（随机读）
-                    reg_addr_en <= 1'b1;  // 先写要读取的字地址
-                    reg_addr    <= TEST_ADDR;
+                    reg_addr_en <= 1'b1;  // 保持使用本轮累加后的字地址
                     start       <= 1'b1;
-                    delay_cnt   <= 18'd0;
+                    delay_cnt   <= {DELAY_W{1'b0}};
                 end
 
                 S_DONE: begin
                     // 校验回读数据是否与写入数据一致
-                    if (rd_data == TEST_DATA) begin
+                    if (rd_data == wr_data) begin
                         flag_led <= 1'b1;  // 校验通过，点亮 LED
                     end else begin
                         flag_led <= 1'b0;  // 校验失败，保持熄灭
                     end
-                    delay_cnt <= 18'd0;
+                    delay_cnt <= {DELAY_W{1'b0}};
                 end
 
                 default: begin
-                    delay_cnt <= 18'd0;
+                    delay_cnt <= {DELAY_W{1'b0}};
                 end
             endcase
         end
     end
+
+    // ================= ILA 在线调试探针 =================
+    ila_0 u_ila_0 (
+        .clk   (clk),
+        .probe0(flag_pos),
+        .probe1(state[1:0]),
+        .probe2(done),
+        .probe3(nack),
+        .probe4(rd_data),
+        .probe5(flag_led),
+        .probe6({u_i2cMaster.scl_sync[1], u_i2cMaster.sda_sync[1]})
+    );
 
 endmodule

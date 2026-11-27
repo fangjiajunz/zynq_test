@@ -6,7 +6,7 @@
       "name": "zynq_sys",
       "rev_ctrl_bd_flag": "RevCtrlBdOff",
       "synth_flow_mode": "Hierarchical",
-      "tool_version": "2025.2",
+      "tool_version": "2026.1",
       "validated": "true"
     },
     "design_tree": {
@@ -54,7 +54,7 @@
     "components": {
       "processing_system7_0": {
         "vlnv": "xilinx.com:ip:processing_system7:5.5",
-        "ip_revision": "8",
+        "ip_revision": "9",
         "xci_name": "zynq_sys_processing_system7_0_0",
         "xci_path": "ip\\zynq_sys_processing_system7_0_0\\zynq_sys_processing_system7_0_0.xci",
         "inst_hier_path": "processing_system7_0",
