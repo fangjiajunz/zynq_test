@@ -10,19 +10,20 @@
 module app #(
     parameter integer CLK_FREQ = 50_000_000
 ) (
-    input  wire       clk,
-    input  wire       rst_n,
+    input wire clk,
+    input wire rst_n,
 
     // 用户交互与指示接口
     input  wire       button,
     output wire [3:0] led,
 
     // 串口接口
-    output wire       txd,
+    output wire txd,
 
     // EEPROM (AT24C02) I2C 接口
-    inout  wire       scl,
-    inout  wire       sda
+    inout  wire scl,
+    inout  wire sda,
+    output wire iic_led_flag
 );
 
     wire [3:0] breath_led_out;
@@ -61,14 +62,15 @@ module app #(
 
     // 4. AT24C02 EEPROM 读写控制组件 (由消抖后的按键信号触发)
     at24 u_at24 (
-        .clk  (clk),
-        .rst_n(rst_n),
-        .scl  (scl),
-        .sda  (sda),
-        .flag (btn_debounced)
+        .clk     (clk),
+        .rst_n   (rst_n),
+        .scl     (scl),
+        .sda     (sda),
+        .flag    (btn_debounced),
+        .flag_led(iic_led_flag)
     );
 
     // 5. 顶层业务输出映射：led[3] 指示按键，led[2:0] 为呼吸灯
-    assign led = {btn_debounced, breath_led_out[2:0]};
+    assign led = {btn_debounced, iic_led_flag, breath_led_out[1:0]};
 
 endmodule
